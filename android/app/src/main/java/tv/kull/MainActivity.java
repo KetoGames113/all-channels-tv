@@ -4,7 +4,7 @@ public class MainActivity extends Activity{
  WebView w;
  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);w=new WebView(this);
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowUniversalAccessFromFileURLs(true);s.setMediaPlaybackRequiresUserGesture(false);s.setMixedContentMode(0);
-  w.addJavascriptInterface(this,"App");setContentView(w);start();w.requestFocus();}
+  w.addJavascriptInterface(this,"App");w.setVerticalScrollBarEnabled(false);w.setHorizontalScrollBarEnabled(false);setContentView(w);start();w.requestFocus();}
  void start(){android.content.SharedPreferences p=getPreferences(0);int code=0,t=p.getInt("t",0);try{code=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}catch(Exception e){}
   File f=new File(getFilesDir(),"web/index.html");boolean use=p.getInt("v",0)>code&&t<2&&f.exists();if(use)p.edit().putInt("t",t+1).apply();
   w.loadUrl(use?"file://"+f.getPath():"file:///android_asset/index.html");}
