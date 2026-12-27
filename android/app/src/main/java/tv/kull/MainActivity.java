@@ -10,6 +10,7 @@ public class MainActivity extends Activity{
    @Override public void onPageFinished(WebView v,String u){if(u.startsWith("file:"))v.evaluateJavascript("window.KEY='"+key+"'",null);}});w.setVerticalScrollBarEnabled(false);w.setHorizontalScrollBarEnabled(false);setContentView(w);start();w.requestFocus();}
  void start(){android.content.SharedPreferences p=getPreferences(0);int code=0,t=p.getInt("t",0);try{code=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}catch(Exception e){}
   File f=new File(getFilesDir(),"web/index.html");boolean use=p.getInt("v",0)>code&&t<2&&f.exists();if(use)p.edit().putInt("t",t+1).apply();
+  w.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);w.clearCache(true);
   w.loadUrl(use?"file://"+f.getPath():"file:///android_asset/index.html");}
  boolean safe(String n){return n.matches("[a-z.]+\\.(js|css|html)");}
  void write(File f,InputStream in)throws IOException{try(OutputStream o=new FileOutputStream(f)){byte[] b=new byte[8192];int n;while((n=in.read(b))>0)o.write(b,0,n);}in.close();}
