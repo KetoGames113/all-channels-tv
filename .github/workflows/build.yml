@@ -1,0 +1,22 @@
+name: build
+on: {push: {branches: [main]}, workflow_dispatch: {}}
+permissions: {contents: write}
+env: {GH_TOKEN: "${{ github.token }}", TAG: "v1.${{ github.run_number }}"}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.7"}
+      - run: gradle -p android assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk all-channels.apk && gh release create $TAG all-channels.apk --title $TAG
+  windows:
+    needs: android
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: cp -r web desktop/ && cd desktop && npm install && npx electron-builder --win --publish never && gh release upload $TAG dist/*.exe
