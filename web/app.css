@@ -30,3 +30,6 @@ img.flag{width:22px;height:16px;border-radius:3px;flex:none;vertical-align:middl
 #hud{flex-direction:row;gap:12px;background:#000c;border-radius:30px;padding:12px 18px;z-index:3}#hud div{width:130px;height:6px;border-radius:3px;background:#fff3}#hud i{display:block;height:100%;border-radius:3px;background:#1ea7ff}
 @media(orientation:portrait){.top b{order:9;flex-basis:100%}.top button:first-child{margin-right:auto}.mid{gap:5vw}.bot{gap:8px}}
 @media(orientation:portrait){.top{gap:8px}}#load.err{top:30%}@media(orientation:landscape){#load.err svg{display:none}}
+.ic{width:24px;height:24px;flex:none}#cats .ic{width:36px;height:36px}#ui .ic{width:calc(var(--b,38px)*.68);height:calc(var(--b,38px)*.68)}
+.logo{background:#16233a}.logo.has{background:#e9eff2}.logo>.ic{width:70%;height:80%}.state{display:flex;justify-content:center}.state .ic{width:160px;height:160px;filter:brightness(1.6)}#load>.ic{width:120px;height:120px;filter:brightness(1.4)}
+.card .st{background:none;border:0;width:24px;height:24px}.st .ic{width:100%;height:100%}@media(orientation:landscape){#load.err>.ic{display:none}}

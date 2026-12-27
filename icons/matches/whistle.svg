@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="whistle_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="whistle_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs><g fill="none" stroke="url(#whistle_silver_gradient)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="29" r="12"/><path d="M18 17h24v9l-13 3M18 29h.1M22 10V5M13 11l-3-4"/></g></svg>

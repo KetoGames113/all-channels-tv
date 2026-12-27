@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="lifestyle_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="lifestyle_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs><g fill="none" stroke="url(#lifestyle_silver_gradient)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h24v10a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10zM34 23h3a5 5 0 0 1 0 11h-4M17 7v7M25 7v7"/></g></svg>

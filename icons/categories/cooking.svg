@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="cooking_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="cooking_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs>
+
+<g stroke="url(#cooking_silver_gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M10 22h28l-3 19H13l-3-19Z"/><path d="M16 22v-5a8 8 0 0 1 16 0v5M24 5v5M6 13l5 3m31-3-5 3"/>
+</g>
+</svg>

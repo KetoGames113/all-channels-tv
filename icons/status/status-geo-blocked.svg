@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="status_geo_blocked_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="status_geo_blocked_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs>
+
+<g stroke="url(#status_geo_blocked_silver_gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle cx="24" cy="24" r="18" fill="#493A27" stroke="#F2BD68"/><path d="M24 12v14m0 7h.1" stroke="#FFF0CF" stroke-width="4"/>
+</g>
+</svg>

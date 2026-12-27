@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="culture_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="culture_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs><g fill="none" stroke="url(#culture_silver_gradient)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7C13 7 6 15 6 24s8 17 18 17c6 0 2-7 6-9s12 2 12-9S34 7 24 7z"/><path d="M15 20h.1M22 15h.1M31 16h.1M14 29h.1"/></g></svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img">
+<defs>
+      <linearGradient id="legislative_active_blue_gradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0A3D91"/><stop offset="1" stop-color="#1EA7FF"/>
+      </linearGradient>
+      <linearGradient id="legislative_active_silver_gradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9CDDF"/>
+      </linearGradient>
+    </defs>
+<rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="url(#legislative_active_blue_gradient)" opacity=".22" stroke="#1EA7FF" stroke-width="1.3"/>
+<g stroke="url(#legislative_active_silver_gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M6 17 24 7l18 10H6ZM10 21h28M12 21v16m8-16v16m8-16v16m8-16v16M7 41h34"/>
+</g>
+</svg>
