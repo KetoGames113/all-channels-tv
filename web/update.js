@@ -9,7 +9,7 @@ function apkUpdate(n,manual,next){var A=window.App;if(!n.apk||!/Android/i.test(n
  if(A&&A.installApk){if(n.apk<=A.apkVersion()||!window.KEY)return false;
   sheet('فيه نسخة جديدة من التطبيق',[[1,'تنزيل وتثبيت'],[0,'لاحقاً']],1,function(y){if(!y)return next();apkStatus('جاري تنزيل التحديث…');A.installApk(DL+'?t='+Date.now(),window.KEY)});return true}
  if(n.apk<=(window.VER||0)&&load('apkSeen',0)>=n.apk&&!manual)return false;
- sheet('فيه نسخة جديدة من التطبيق. نزّلها من: github.com/KetoGames113/all-channels-tv-download',[[1,'حسناً']],1,function(){save('apkSeen',n.apk);next()});return true}
+ sheet('فيه نسخة جديدة من التطبيق. نزّلها من: ketogames113.github.io/all-channels-tv-download',[[1,'حسناً']],1,function(){save('apkSeen',n.apk);next()});return true}
 function check(manual){function say(t){if(manual)sheet(t,[[0,'حسناً']],0,function(){})}
  pin().then(function(){return get_('version.json')}).then(function(t){var n=JSON.parse(t);if(!apkUpdate(n,manual,web))web();
  function web(){if(!U||!U.update||n.v<=(window.VER||0))return say('عندك آخر إصدار');
