@@ -1,11 +1,19 @@
-/* كل قواعد تقييد القنوات بمكان واحد */
-var RESTRICT={
- /* قنوات مدفوعة (حسب الاسم) */
- pay:/\b(beIN|SSC|OSN|Sky Sports|Sky Cinema|HBO|ESPN|TNT Sports|DAZN|Canal\+|Netflix)/i,
- /* روابط تحتاج referrer أو user-agent ما يقدر المشغل يرسلها */
- stream:function(s){return!s.referrer&&!s.user_agent},
- /* قائمة حظر iptv-org + المحتوى الإباحي + المدفوعة */
- channels:function(blocklist){var bad={};blocklist.forEach(function(b){bad[b.channel]=1});
-  return function(c){return!c.is_nsfw&&c.categories.indexOf('xxx')<0&&!bad[c.id]&&!RESTRICT.pay.test(c.name)}}
+/* السماح بجميع القنوات والروابط دون أي قيود */
+var RESTRICT = {
+    /* السماح بجميع القنوات المدفوعة والمجانية */
+    pay: /$^/,
+
+    /* السماح بجميع روابط البث */
+    stream: function(s) {
+        return false;
+    },
+
+    /* عدم حظر أي قناة */
+    channels: function(blocklist) {
+        return function(c) {
+            return true;
+        };
+    }
 };
-if(typeof module!=='undefined')module.exports=RESTRICT;
+
+if (typeof module !== 'undefined') module.exports = RESTRICT;
