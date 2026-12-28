@@ -1,10 +1,34 @@
 package tv.kull;
-import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.os.Build;import android.webkit.*;import java.io.*;
+import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.app.PendingIntent;import android.content.*;import android.content.pm.PackageInstaller;import java.net.*;import android.os.Bundle;import android.os.Build;import android.webkit.*;import java.io.*;
 public class MainActivity extends Activity{
  WebView w;
  ValueCallback<Uri[]> picked;
+ volatile boolean installing;
+ final BroadcastReceiver installed=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){int st=i.getIntExtra(PackageInstaller.EXTRA_STATUS,-99);
+  if(st==PackageInstaller.STATUS_PENDING_USER_ACTION)startActivity((Intent)i.getParcelableExtra(Intent.EXTRA_INTENT));
+  else if(st!=PackageInstaller.STATUS_SUCCESS)say("ما اكتمل تثبيت التحديث");}};
+ void say(String m){runOnUiThread(()->w.evaluateJavascript("window.apkStatus&&apkStatus('"+m+"')",null));}
+ @JavascriptInterface public int apkVersion(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionCode;}catch(Exception e){return 0;}}
+ /* يقبل فقط ملف APK من مستودع التنزيل الرسمي، وأندرويد يرفض أي توقيع مختلف */
+ @JavascriptInterface public void installApk(String url,String k){
+  if(!key.equals(k)||installing||!url.startsWith("https://raw.githubusercontent.com/KetoGames113/all-channels-tv-download/")||url.contains(".."))return;installing=true;
+  new Thread(()->{PackageInstaller pi=getPackageManager().getPackageInstaller();int id=-1;
+   try{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(30000);
+    if(c.getResponseCode()!=200)throw new IOException();long total=c.getContentLength(),done=0;int last=-1;
+    PackageInstaller.SessionParams sp=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);sp.setAppPackageName(getPackageName());
+    id=pi.createSession(sp);
+    try(PackageInstaller.Session s=pi.openSession(id)){
+     try(InputStream in=c.getInputStream();OutputStream o=s.openWrite("apk",0,-1)){byte[] b=new byte[65536];int n;
+      while((n=in.read(b))>0){o.write(b,0,n);done+=n;if(total>0){int p=(int)(done*100/total);if(p!=last){last=p;say("جاري تنزيل التحديث "+p+"%");}}}
+      if(total>0&&done!=total)throw new IOException();s.fsync(o);}
+     s.commit(PendingIntent.getBroadcast(this,id,new Intent("tv.kull.I."+key).setPackage(getPackageName()),Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0).getIntentSender());}
+   }catch(Exception e){if(id>=0)try{pi.abandonSession(id);}catch(Exception x){}say("تعذر تنزيل التحديث");}
+   installing=false;}).start();}
+ @Override public void onDestroy(){unregisterReceiver(installed);super.onDestroy();}
  final String key=java.util.UUID.randomUUID().toString();
- @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);w=new WebView(this);
+ @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);
+  IntentFilter fi=new IntentFilter("tv.kull.I."+key);if(Build.VERSION.SDK_INT>=33)registerReceiver(installed,fi,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(installed,fi);
+  w=new WebView(this);
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowUniversalAccessFromFileURLs(true);s.setMediaPlaybackRequiresUserGesture(false);s.setMixedContentMode(0);
   w.addJavascriptInterface(this,"App");w.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,String u){return !u.startsWith("file:");}
