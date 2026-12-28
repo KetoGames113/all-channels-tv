@@ -11,47 +11,46 @@ async function main() {
             'blocklist'
         ];
 
+        console.log('Downloading IPTV data...');
+
         const responses = await Promise.all(
             names.map(async name => {
-                const r = await fetch(
+                const response = await fetch(
                     `https://iptv-org.github.io/api/${name}.json`
                 );
 
-                if (!r.ok) {
+                if (!response.ok) {
                     throw new Error(
-                        `${name}: HTTP ${r.status}`
+                        `${name}: HTTP ${response.status}`
                     );
                 }
 
-                return r.json();
+                return response.json();
             })
         );
 
-        const data = {};
-        names.forEach((name, i) => {
-            data[name] = responses[i];
-        });
+        console.log('Building channel database...');
 
-        const o = build(data);
+        // IMPORTANT: build.js expects an array, not an object.
+        const o = build(responses);
 
         if (!o || !Array.isArray(o.ch)) {
             throw new Error('Invalid build output');
         }
 
-        console.log('Channels:', o.ch.length);
+        console.log('Total playable channels:', o.ch.length);
 
-        if (o.ch.length < 1000) {
-            console.warn(
-                'Warning: Channel count is below 1000. Continuing.'
-            );
+        if (o.ch.length === 0) {
+            throw new Error('No playable channels found');
         }
+
+        const version = process.env.GITHUB_RUN_NUMBER
+            ? Number(process.env.GITHUB_RUN_NUMBER) + 10
+            : 0;
 
         fs.writeFileSync(
             'web/ver.js',
-            'window.VER=' +
-            (process.env.GITHUB_RUN_NUMBER
-                ? +process.env.GITHUB_RUN_NUMBER + 10
-                : 0)
+            'window.VER=' + version
         );
 
         fs.writeFileSync(
@@ -59,7 +58,7 @@ async function main() {
             'window.DATA=' + JSON.stringify(o)
         );
 
-        console.log('Data generated successfully.');
+        console.log('Data generated successfully!');
 
     } catch (error) {
         console.error('DATA BUILD FAILED:', error);
@@ -68,17 +67,3 @@ async function main() {
 }
 
 main();
-
-fetch(
-    'https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard?dates=20261227-20270110'
-)
-.then(r => {
-    if (!r.ok) throw new Error(`ESPN HTTP ${r.status}`);
-    return r.json();
-})
-.then(j => {
-    console.log('Matches:', (j.events || []).length);
-})
-.catch(e => {
-    console.log('Matches error:', e.message);
-});
