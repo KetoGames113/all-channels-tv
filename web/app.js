@@ -129,7 +129,7 @@ var refetched;
 function getText(u){return Promise.race([fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}),new Promise(function(_,no){setTimeout(no,10000)})])}
 function freshLinks(c){var found=[],same=norm(c.name),jobs=[];
  every().forEach(function(x){if(x.id===c.id||(x.n&&norm(x.name)===same&&(!x.c||!c.c||x.c===c.c)))found=found.concat(x.s)});
- if(c.id.indexOf('my:')!==0)jobs.push(getText('https://iptv-org.github.io/api/streams.json').then(function(t){JSON.parse(t).forEach(function(x){if(x.channel===c.id&&!x.referrer&&!x.user_agent)found.push([x.url,parseInt(x.quality)||0])})}));
+ if(c.id.indexOf('my:')!==0)jobs.push(getText('https://iptv-org.github.io/api/streams.json').then(function(t){JSON.parse(t).forEach(function(x){if(x.channel===c.id&&RESTRICT.stream(x))found.push([x.url,parseInt(x.quality)||0])})}));
  else load('srcs',[]).forEach(function(src){jobs.push(getText(src).then(function(t){var hit;t.split(/\r?\n/).forEach(function(l){if(l.indexOf('#EXTINF')===0)hit=norm(l.slice(l.lastIndexOf(',')+1))===same;else if(hit&&l&&l[0]!=='#'){found.push([l.trim(),0]);hit=false}})}))});
  return Promise.all(jobs.map(function(j){return j.catch(function(){})})).then(function(){var have={};c.s.forEach(function(u){have[u[0]]=1});return streams(found).filter(function(u){if(have[u[0]]||!/^https?:/.test(u[0]))return false;return have[u[0]]=1})})}
 function fail(){if(si+1<cur.s.length)return play(si+1);var c=cur;if(refetched!==c&&navigator.onLine){refetched=c;stop();spin('جاري جلب روابط جديدة للقناة');var at=++fetchRun;freshLinks(c).then(function(u){if(at!==fetchRun||cur!==c||$('player').hidden)return;if(!u.length)return dead();var n=c.s.length;c.s=c.s.concat(u);play(n)});return}dead();
