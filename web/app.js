@@ -61,19 +61,38 @@ function copyMine(){var t=['#EXTM3U'];mine.forEach(function(x){x[6].forEach(func
  var s=$('sheet'),box=el('div'),a=el('textarea'),m=el('p','',(t.length-1)/2+' رابط. لا ترسل روابط فيها اسم مستخدم أو كلمة سر.');a.value=t.join('\n');a.readOnly=true;a.rows=8;a.dir='ltr';s.innerHTML='';s.hidden=false;s.onclick=null;
  var c=btn(ic('link'),'نسخ',function(){a.select();m.textContent=document.execCommand('copy')?'تم النسخ':'تعذر النسخ. حدد النص وانسخه يدوياً.'});
  [a,m,c,btn('','إغلاق',function(){s.hidden=true})].forEach(function(x){box.appendChild(x)});s.appendChild(box);c.focus()}
-function addUrl(){var s=$('sheet'),box=el('div'),u=el('textarea'),n=el('input'),m=el('p','');u.placeholder='رابط أو عدة روابط، كل رابط بسطر';u.rows=5;u.dir='ltr';n.placeholder='اسم القناة (للرابط المفرد)';s.innerHTML='';s.hidden=false;
+/* يقرأ محتوى ملف TXT: اسم,رابط | اسم بسطر ورابط بعده | رابط لوحده | تصنيف,#genre# | صيغة M3U */
+function parseList(t){var out=[],group='',name='',g='',logo='';t.split(/\r\n|\r|\n/).forEach(function(l){l=l.trim();if(!l)return;
+  if(l.indexOf('#EXTINF')===0){var a=/group-title="([^"]*)"/.exec(l),b=/tvg-logo="([^"]*)"/.exec(l);name=l.slice(l.lastIndexOf(',')+1).trim();g=a?a[1]:'';logo=b?b[1]:'';return}
+  var h=/^(.*?)[,،]\s*#genre#$/i.exec(l);if(h){group=h[1].trim();name='';return}
+  if(l[0]==='#')return;
+  var m=/https?:\/\/[^\s"'<>]+/i.exec(l);if(!m){name=l;g=logo='';return}
+  var n=l.slice(0,m.index).replace(/[\s,،|;:=\-–]+$/,'')||name,gr=g||group;
+  if(!/xxx|adult/i.test(gr))out.push({name:n,url:m[0].replace(/[,;|]+$/,''),group:gr,logo:logo});name=g=logo=''});return out}
+/* ملفات ويندوز العربية القديمة تكون بترميز 1256 */
+function decodeText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1256').decode(buf)}}
+function addUrl(){var s=$('sheet'),box=el('div'),u=el('textarea'),n=el('input'),m=el('p','');u.placeholder='روابط (كل رابط بسطر)، أو الصق محتوى ملف TXT: اسم القناة,الرابط';u.rows=5;u.dir='ltr';n.placeholder='اسم القناة (للرابط المفرد)';s.innerHTML='';s.hidden=false;
  function done(items){m.textContent='جاري الحفظ…';ready.then(function(){var at={},next=[];mine.concat(items).forEach(function(x){var i=at[x[0]];if(i===undefined){at[x[0]]=next.length;next.push(x)}else if(next[i][4][0]==='general'&&x[4][0]!=='general')next[i]=x});
   return setMine(next)}).then(function(ok){if(!ok){m.textContent='تعذر الحفظ. مساحة الجهاز لا تكفي.';return}render();if(failed.length){m.textContent='تم حفظ الباقي. تعذر تنزيل: '+failed.join(' ، ');busy=false}else s.hidden=true})}
  function one(name,url,group,logo){var t=(group+' '+name).toLowerCase(),m_=[['sports',/sport|رياض|bein|ssc|كاس|ثمانيه|ثمانية/],['kids',/kid|اطفال|أطفال|طيور/],['animation',/anime|cartoon|انمي|كرتون/],['movies',/movie|cinema|افلام|أفلام/],['series',/series|drama|مسلسل|دراما/],['music',/music|اغاني|أغاني|طرب/],['news',/news|اخبار|أخبار/],['religious',/quran|قران|قرآن|سنة/]].filter(function(r){return r[1].test(t)})[0];return['my:'+url,name,group||'','',[m_?m_[0]:'general'],logo||'',[[url,0]]]}
- box.appendChild(el('b','','إضافة رابط'));var busy=false,failed=[];
+ box.appendChild(el('b','','إضافة قنوات'));var busy=false,failed=[];
  /* يرجع قنوات الرابط الواحد، أو null إذا تعذر تنزيل قائمة */
  function read(url,name){var single=function(){return[one(name||'قناتي '+url.split('?')[0].split('/').pop(),url,'')]};
   if(/\.(mp4|ts|mkv)(\?|$)/i.test(url))return Promise.resolve(single());
   return fetch(url).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('#EXT-X-')>-1||t.indexOf('#EXTINF')<0)return single();var srcs=load('srcs',[]);if(srcs.indexOf(url)<0)save('srcs',srcs.concat(url));var out=[],info;t.split(/\r?\n/).forEach(function(l){if(l.indexOf('#EXTINF')===0)info=l;else if(info&&l&&l[0]!=='#'){var g=/group-title="([^"]*)"/.exec(info),lg=/tvg-logo="([^"]*)"/.exec(info);if(!(g&&/xxx|adult/i.test(g[1])))out.push(one(info.slice(info.lastIndexOf(',')+1),l.trim(),g&&g[1],lg&&lg[1]));info=0}});return out}).catch(function(){return/\.m3u(\?|$)/i.test(url)?null:single()})}
- [u,n,btn(ic('link'),'إضافة',function(){if(busy)return;var urls=u.value.split(/\s+/).filter(function(x){return/^https?:\/\//.test(x)});if(!urls.length){m.textContent='اكتب رابط يبدأ بـ http';return}
+ function importText(text){var items=parseList(text),got=[],lists=[];if(!items.length){m.textContent='ما لقيت أي رابط يبدأ بـ http';return}
+  busy=true;failed=[];items.forEach(function(x){if(!x.name&&/\.m3u(\?|$)|type=m3u/i.test(x.url))lists.push(x.url);else got.push(one(x.name||'قناتي '+x.url.split('?')[0].split('/').pop(),x.url,x.group,x.logo))});
+  (function next(){if(!s.contains(box))return;if(!lists.length){if(!got.length){busy=false;m.textContent='تعذر تنزيل القائمة. تأكد من الرابط والإنترنت.';return}return done(got)}
+   m.textContent='جاري تنزيل القوائم…';var url=lists.shift();read(url,'').then(function(a){if(a)got=got.concat(a);else failed.push(url);next()})})()}
+ var f=el('input');f.type='file';f.accept='.txt,.m3u,.m3u8,text/plain';f.hidden=true;
+ f.onchange=function(){var file=f.files[0];if(!file||busy)return;var r=new FileReader();r.onload=function(){f.value='';importText(decodeText(r.result))};r.onerror=function(){m.textContent='تعذر قراءة الملف'};r.readAsArrayBuffer(file)};
+ /* نسخ APK القديمة ما تفتح منتقي الملفات، فنعرض اللصق بدالها */
+ var apk=location.protocol==='file:'&&/Android/i.test(navigator.userAgent)&&!(window.App&&App.files);
+ var pick=apk?el('p','','عندك ملف TXT؟ افتحه، انسخ محتواه كله، والصقه بالمربع.'):btn(ic('link'),'اختيار ملف TXT',function(){if(!busy)f.click()});
+ [pick,u,n,btn(ic('link'),'إضافة',function(){if(busy)return;if(u.value.split(/\r?\n/).some(function(l){return l.trim()&&!/^\s*https?:\/\//i.test(l)}))return importText(u.value);var urls=u.value.split(/\s+/).filter(function(x){return/^https?:\/\//.test(x)});if(!urls.length){m.textContent='اكتب رابط يبدأ بـ http';return}
   busy=true;failed=[];var got=[],i=0;(function next(){if(!s.contains(box))return;if(i===urls.length){if(!got.length){busy=false;m.textContent='تعذر تنزيل القائمة. تأكد من الرابط والإنترنت، وبعض المواقع تمنع التنزيل.';return}return done(got)}
    m.textContent='جاري التنزيل '+(i+1)+' من '+urls.length+'…';var url=urls[i++];read(url,urls.length===1?n.value.trim():'').then(function(a){if(a)got=got.concat(a);else failed.push(url);next()})})()}),
-  btn(ic('trash'),'حذف كل روابطي',function(){save('srcs',[]);ready.then(function(){return setMine([])}).then(function(){s.hidden=true;render()})}),btn('','إلغاء',function(){s.hidden=true}),m].forEach(function(x){box.appendChild(x)});s.appendChild(box);u.focus()}
+  btn(ic('trash'),'حذف كل روابطي',function(){save('srcs',[]);ready.then(function(){return setMine([])}).then(function(){s.hidden=true;render()})}),btn('','إلغاء',function(){s.hidden=true}),m,f].forEach(function(x){box.appendChild(x)});s.appendChild(box);u.focus()}
 var ui=$('ui'),seekEl,title,playBtn,locked=false;
 function poke(){ui.classList.remove('off');clearTimeout(hide);hide=setTimeout(function(){if(!$('sheet').hidden)return poke();if(!v.paused)ui.classList.add('off')},set.hide*1000)}
 function buildUI(){ui.innerHTML='';ui.className='';locked=false;var top=el('div','top'),mid=el('div','mid'),bot=el('div','bot');
