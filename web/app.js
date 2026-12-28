@@ -15,8 +15,8 @@ var AR={'ا':'a','ب':'b','ت':'t','ث':'t','ج':'g','ح':'h','خ':'k','د':'d',
 function skel(s){return norm(s).replace(/(^| )ال/g,' ').replace(/[\u0621-\u064A]/g,function(c){return AR[c]||''}).replace(/sh/g,'s').replace(/p/g,'b').replace(/v/g,'f').replace(/[cq]/g,'k').replace(/j/g,'g').replace(/[aeiouwyh\W_]/g,'').replace(/(.)\1+/g,'$1')}
 var all=[],countries=[],view='home',cat='',country='',page=0,list=[],cur,si=0,hls,timer,hide,last,actx,gain,fit=0;
 /* روابط .ts الخام ما يشغلها HLS: نجرب نسخة m3u8 أولاً (متوفرة في كثير من السيرفرات) ثم الرابط الأصلي */
-function streams(s){return[].concat.apply([],s.map(function(x){return/\.ts(\?|$)/i.test(x[0])?[[x[0].replace(/\.ts(\?|$)/i,'.m3u8$1'),x[1]],x]:[x]}))}
-function mk(a){return{id:a[0],name:a[1],n:norm(a[1]+' '+a[2]),k:skel(a[1]),c:a[3],cats:a[4],logo:a[5],s:streams(a[6])}}
+function streams(s){s=Array.isArray(s)?s:[];return[].concat.apply([],s.map(function(x){return/\.ts(\?|$)/i.test(x[0])?[[x[0].replace(/\.ts(\?|$)/i,'.m3u8$1'),x[1]],x]:[x]}))}
+function mk(a){return{id:a[0],name:a[1],n:norm(a[1]+' '+(a[2]||'')),k:skel(a[1]||''),c:a[3],cats:a[4]||[],logo:a[5]||'',s:streams(a[6])}}
 function init(D){var dn;try{dn=new Intl.DisplayNames(['ar'],{type:'region'})}catch(e){}
  countries=D.co.map(function(c){var n=c[1];try{n=dn.of(c[0])||n}catch(e){}return{code:c[0],name:n,n:norm(n+' '+c[1])}});
  all=D.ch.map(mk)}
@@ -114,7 +114,8 @@ function buildUI(){ui.innerHTML='';ui.className='';locked=false;var top=el('div'
  bot.appendChild(btn(ic('quality'),'الجودة',function(){if(hls)pick('الجودة',[[-1,'تلقائي']].concat(hls.levels.map(function(l,i){return[i,l.height?l.height+'p':Math.round(l.bitrate/1000)+'k']})),hls.currentLevel,function(x){hls.currentLevel=x})}));
  bot.appendChild(btn(ic('subtitles'),'الترجمة',subMenu));
  [top,mid,bot].forEach(function(x){ui.appendChild(x)})}
-function open_(c){tp=-1;cur=c;recent=[c.id].concat(recent.filter(function(x){return x!==c.id})).slice(0,4);save('recent',recent);$('player').hidden=false;document.body.style.overflow='hidden';buildUI();fit=set.fit;v.style.objectFit=['contain','cover','fill'][fit];ui.style.setProperty('--b',set.btn+'px');v.defaultPlaybackRate=v.playbackRate=set.speed;play(0);playBtn.focus();poke()}
+function toast(t){var d=el('div','',t);d.dir='rtl';d.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:999;padding:12px;border-radius:10px;background:#222;color:#fff;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+function open_(c){if(!c.s||!c.s.length){toast('هذه القناة موجودة لكن لا يتوفر لها رابط بث.');return}tp=-1;cur=c;recent=[c.id].concat(recent.filter(function(x){return x!==c.id})).slice(0,4);save('recent',recent);$('player').hidden=false;document.body.style.overflow='hidden';buildUI();fit=set.fit;v.style.objectFit=['contain','cover','fill'][fit];ui.style.setProperty('--b',set.btn+'px');v.defaultPlaybackRate=v.playbackRate=set.speed;play(0);playBtn.focus();poke()}
 function stop(){fetchRun++;stopTr();clearTimeout(timer);if(hls){hls.destroy();hls=null}v.removeAttribute('src');v.load()}
 function play(i){stop();si=i;var u=cur.s[i][0];title.textContent=cur.name+(cur.s.length>1?' ('+(i+1)+'/'+cur.s.length+')':'');timer=setTimeout(fail,15000);spin('جاري الاتصال'+(cur.s.length>1?'، سيرفر '+(i+1):''));
  if(window.Hls&&Hls.isSupported()&&!/\.(mp4|mkv|mp3|ts)(\?|$)/i.test(u)){hls=new Hls({maxBufferLength:20,backBufferLength:60,startFragPrefetch:true});recover(hls);hls.loadSource(u);hls.attachMedia(v)}else v.src=u;startTr()}
@@ -135,7 +136,7 @@ function freshLinks(c){var found=[],same=norm(c.name),jobs=[];
 function fail(){if(si+1<cur.s.length)return play(si+1);var c=cur;if(refetched!==c&&navigator.onLine){refetched=c;stop();spin('جاري جلب روابط جديدة للقناة');var at=++fetchRun;freshLinks(c).then(function(u){if(at!==fetchRun||cur!==c||$('player').hidden)return;if(!u.length)return dead();var n=c.s.length;c.s=c.s.concat(u);play(n)});return}dead();
  function dead(){stop();mark(cur.id,0);spin('هذي القناة ما تشتغل الآن. البث واقف أو محجوب.',true);ui.classList.remove('off')}}
 var fetchRun=0;
-function zap(d){var l=list.length?list:every(),i=l.map(function(c){return c.id}).indexOf(cur.id);open_(l[(i+d+l.length)%l.length])}
+function zap(d){var l=(list.length?list:every()).filter(function(c){return c.s.length||c.id===cur.id}),i=l.map(function(c){return c.id}).indexOf(cur.id);open_(l[(i+d+l.length)%l.length])}
 function seek(d){var r=v.seekable;if(r.length)v.currentTime=Math.max(r.start(0),Math.min(r.end(r.length-1)-2,v.currentTime+d))}
 v.onwaiting=function(){spin('جاري التحميل')};v.onplaying=function(){spin(null);mark(cur.id,1);clearTimeout(timer);playBtn.innerHTML=ic('pause');poke()};v.onpause=function(){playBtn.innerHTML=ic('play')};v.onerror=function(){if(!hls&&v.getAttribute('src'))fail()};
 v.ontimeupdate=function(){var r=v.seekable;if(seekEl&&r.length)seekEl.value=(v.currentTime-r.start(0))/(r.end(0)-r.start(0))*1000||0};
@@ -156,7 +157,7 @@ function state(id){var h=health[id];return h&&Date.now()-h[1]<216e5?h[0]:-1}
 function badge(b,s){var o=b.querySelector('.st');if(o)o.remove();b.classList.toggle('dead',s===0);if(s<0)return;var m=el('i','st');m.innerHTML=ic(s?'status-ok':'status-broken');m.title=s?'شغالة':'لا تعمل';b.appendChild(m)}
 function mark(id,s){if(!s&&!navigator.onLine)return;health[id]=[s,Date.now()];save('health',health);[].forEach.call(document.querySelectorAll('.card'),function(b){if(b.getAttribute('data-id')===id)badge(b,s)})}
 function test(u){var c=window.AbortController?new AbortController():null,t;return Promise.race([fetch(u,c?{signal:c.signal}:{}).then(function(r){if(!r.ok)return false;if(!/\.m3u8?(\?|$)/.test(u))return true;return r.text().then(function(x){return x.indexOf('#EXTM3U')>-1})}),new Promise(function(res){t=setTimeout(function(){res(false)},8000)})]).catch(function(){return false}).then(function(ok){clearTimeout(t);if(c)c.abort();return ok})}
-function pump(){while(running<4&&queue.length&&$('player').hidden)(function(c){running++;var i=0;(function next(){test(c.s[i][0]).then(function(ok){if(!ok&&++i<Math.min(c.s.length,3))return next();running--;mark(c.id,ok?1:0);pump()})})()})(queue.shift())}
+function pump(){while(running<4&&queue.length&&$('player').hidden)(function(c){if(!c.s.length)return;running++;var i=0;(function next(){test(c.s[i][0]).then(function(ok){if(!ok&&++i<Math.min(c.s.length,3))return next();running--;mark(c.id,ok?1:0);pump()})})()})(queue.shift())}
 function spin(msg,err){var l=$('load');l.hidden=msg===null;if(l.hidden)return;l.className=err?'err':'';l.innerHTML=ic(err?'stream-error':msg==='جاري التحميل'?'buffering':si?'switching-server':'connecting');l.appendChild(el('p','',msg));if(err)l.appendChild(btn(ic('retry'),'إعادة المحاولة',function(e){e.stopPropagation();refetched=null;play(0)}))}
 /* ترجمة عربية: من الترجمة النصية الموجودة في البث (الصوت نفسه لا يمكن ترجمته) */
 var trT,trLast,trCache={},trFail=0;
@@ -201,7 +202,7 @@ function dbGet(k){return db('readonly',function(s){return s.get(k)}).catch(funct
 function dbSet(k,x){return db('readwrite',function(s){return s.put(x,k)}).then(function(){return true},function(){return false})}
 function setMine(next){return dbSet('mine',next).then(function(ok){if(ok)localStorage.removeItem('mine');else ok=save('mine',next);if(ok){mine=next;mc=null}return ok})}
 function redraw(){if(view!=='matches'&&$('player').hidden&&$('sheet').hidden&&!page&&!$('q').value)render()}
-function fetchList(){return Promise.all(['channels','streams','logos','countries','blocklist'].map(function(n){return fetch('https://iptv-org.github.io/api/'+n+'.json').then(function(r){if(!r.ok)throw 0;return r.json()})})).then(function(d){var D=buildData(d);if(D.ch.length<=1000)return false;init(D);redraw();return dbSet('list',{at:Date.now(),v:window.VER,D:D}).then(function(){return true})})}
+function fetchList(){return Promise.all(['channels','streams','logos','countries','blocklist'].map(function(n){return fetch('https://iptv-org.github.io/api/'+n+'.json').then(function(r){if(!r.ok)throw new Error(n+': HTTP '+r.status);return r.json()})})).then(function(d){var D=buildData(d);if(!D||!Array.isArray(D.ch)||!D.ch.length)return false;init(D);redraw();return dbSet('list',{at:Date.now(),v:window.VER,D:D}).then(function(){return true})})}
 init(window.DATA||{ch:[],co:[]});render();
 var ready=dbGet('mine').then(function(x){if(x){mine=x;mc=null;redraw()}else if(mine.length)return setMine(mine)});
 /* القائمة المحفوظة تظهر فوراً، ولا ننزلها من جديد إلا بعد 3 أيام أو بعد تحديث التطبيق */
