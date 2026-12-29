@@ -78,7 +78,8 @@ public class MainActivity extends Activity{
   if(k==null)return super.dispatchKeyEvent(e);if(e.getAction()==android.view.KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0)w.evaluateJavascript("window.tvKey&&tvKey('"+k+"')",null);return true;}
  @JavascriptInterface public void ok(){getPreferences(0).edit().putInt("t",0).apply();}
  @JavascriptInterface public void pip(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=26&&getPackageManager().hasSystemFeature("android.software.picture_in_picture"))enterPictureInPictureMode();});}
- @JavascriptInterface public void rotate(){runOnUiThread(()->setRequestedOrientation(getResources().getConfiguration().orientation==2?1:0));}
+ @JavascriptInterface public void rotate(){runOnUiThread(()->setRequestedOrientation(getResources().getConfiguration().orientation==2?7:6));}
+@JavascriptInterface public void unrotate(){runOnUiThread(()->setRequestedOrientation(-1));}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)getWindow().getDecorView().setSystemUiVisibility(5894);}
  @Override public void onBackPressed(){w.evaluateJavascript("window.goBack&&goBack()",r->{if(!"true".equals(r))finish();});}
 }
