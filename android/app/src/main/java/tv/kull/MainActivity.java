@@ -58,6 +58,11 @@ public class MainActivity extends Activity{
   if(Build.VERSION.SDK_INT>=29){ContentValues v=new ContentValues();v.put("_display_name","all-channels.m3u");v.put("mime_type","audio/x-mpegurl");
    Uri u=getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,v);out=getContentResolver().openOutputStream(u);return "Download";}
   File f=new File(getExternalFilesDir(null),"all-channels.m3u");out=new FileOutputStream(f);return f.getPath();}catch(Throwable e){out=null;return "";}}
+ @JavascriptInterface public String exportZipStart(String k){if(!key.equals(k))return "";try{if(out!=null)out.close();OutputStream raw;String where="Download";
+  if(Build.VERSION.SDK_INT>=29){ContentValues v=new ContentValues();v.put("_display_name","all-channels.zip");v.put("mime_type","application/zip");
+   raw=getContentResolver().openOutputStream(getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,v));}
+  else{File f=new File(getExternalFilesDir(null),"all-channels.zip");raw=new FileOutputStream(f);where=f.getPath();}
+  java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(raw);z.putNextEntry(new java.util.zip.ZipEntry("all-channels.m3u"));out=z;return where;}catch(Throwable e){out=null;return "";}}
  @JavascriptInterface public boolean exportWrite(String text,String k){if(!key.equals(k)||out==null)return false;try{out.write(text.getBytes("UTF-8"));return true;}catch(Throwable e){return false;}}
  @JavascriptInterface public boolean exportEnd(String k){if(!key.equals(k)||out==null)return false;try{out.close();return true;}catch(Throwable e){return false;}finally{out=null;}}
  @JavascriptInterface public void ok(){getPreferences(0).edit().putInt("t",0).apply();}
