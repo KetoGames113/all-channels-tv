@@ -66,7 +66,10 @@ public class MainActivity extends Activity{
  @JavascriptInterface public boolean exportWrite(String text,String k){if(!key.equals(k)||out==null)return false;try{out.write(text.getBytes("UTF-8"));return true;}catch(Throwable e){return false;}}
  @JavascriptInterface public boolean exportEnd(String k){if(!key.equals(k)||out==null)return false;try{out.close();return true;}catch(Throwable e){return false;}finally{out=null;}}
  final LanServer lan=new LanServer();
- @JavascriptInterface public boolean shareStart(String text,String code,String k){return key.equals(k)&&code.matches("\\d{4}")&&lan.start(text,code);}
+ /* ترجع نص فاضي عند النجاح، وإلا سبب الخطأ */
+ @JavascriptInterface public String shareBegin(String k){if(!key.equals(k))return "key";try{lan.begin();return "";}catch(Throwable e){return e.toString();}}
+ @JavascriptInterface public String shareAdd(String text,String k){if(!key.equals(k))return "key";try{lan.add(text);return "";}catch(Throwable e){return e.toString();}}
+ @JavascriptInterface public String shareServe(String code,String k){if(!key.equals(k))return "key";try{if(!code.matches("\\d{4}"))return "code";lan.start(code);return "";}catch(Throwable e){return e.toString();}}
  @JavascriptInterface public void shareStop(String k){if(key.equals(k))lan.stop();}
  @JavascriptInterface public String localIps(String k){if(!key.equals(k))return "[]";StringBuilder b=new StringBuilder("[");for(String a:LanServer.ips()){if(b.length()>1)b.append(',');b.append('"').append(a).append('"');}return b.append(']').toString();}
  @JavascriptInterface public boolean isTv(){return(getResources().getConfiguration().uiMode&15)==4||getPackageManager().hasSystemFeature("android.software.leanback");}

@@ -4,12 +4,14 @@ import java.io.*;import java.net.*;import java.util.*;import java.util.zip.GZIPO
 class LanServer{
  static final int PORT=8766;
  private ServerSocket server;private int wrong;
- synchronized boolean start(String text,String code){stop();try{
-  ByteArrayOutputStream b=new ByteArrayOutputStream();try(GZIPOutputStream z=new GZIPOutputStream(b)){z.write(text.getBytes("UTF-8"));}
-  final byte[] body=b.toByteArray();final String want="GET /list?code="+code+" ";wrong=0;
+ private ByteArrayOutputStream buf;private Writer zip;
+ /* الملف يوصل على دفعات وينضغط أول بأول حتى ما تمتلي الذاكرة */
+ synchronized void begin()throws IOException{stop();buf=new ByteArrayOutputStream();zip=new OutputStreamWriter(new GZIPOutputStream(buf),"UTF-8");}
+ synchronized void add(String chunk)throws IOException{zip.write(chunk);}
+ synchronized void start(String code)throws IOException{
+  zip.close();final byte[] body=buf.toByteArray();buf=null;zip=null;final String want="GET /list?code="+code+" ";wrong=0;
   final ServerSocket s=new ServerSocket();s.setReuseAddress(true);s.bind(new InetSocketAddress(PORT));server=s;
-  new Thread(()->{while(!s.isClosed()){try{final Socket c=s.accept();new Thread(()->serve(c,want,body)).start();}catch(IOException e){}}}).start();
-  return true;}catch(IOException e){return false;}}
+  new Thread(()->{while(!s.isClosed()){try{final Socket c=s.accept();new Thread(()->serve(c,want,body)).start();}catch(IOException e){}}}).start();}
  synchronized void stop(){if(server!=null){try{server.close();}catch(IOException e){}server=null;}}
  private void serve(Socket c,String want,byte[] body){try(Socket k=c){k.setSoTimeout(5000);
   String line=new BufferedReader(new InputStreamReader(k.getInputStream(),"ISO-8859-1")).readLine();if(line==null)return;
