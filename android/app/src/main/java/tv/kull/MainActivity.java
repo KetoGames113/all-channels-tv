@@ -50,6 +50,11 @@ public class MainActivity extends Activity{
   getPreferences(0).edit().putInt("v",v).putInt("t",0).apply();runOnUiThread(this::start);}catch(IOException e){}}
  @Override protected void onActivityResult(int req,int res,Intent d){super.onActivityResult(req,res,d);if(req!=1||picked==null)return;picked.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,d));picked=null;}
  @JavascriptInterface public boolean files(){return true;}
+ /* يحفظ نسخة M3U: في التنزيلات على أندرويد 10+، وإلا في مجلد التطبيق */
+ @JavascriptInterface public String saveFile(String text,String k){if(!key.equals(k))return "";try{byte[] b=text.getBytes("UTF-8");
+  if(Build.VERSION.SDK_INT>=29){ContentValues v=new ContentValues();v.put("_display_name","all-channels.m3u");v.put("mime_type","audio/x-mpegurl");
+   Uri u=getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,v);try(OutputStream o=getContentResolver().openOutputStream(u)){o.write(b);}return "Download";}
+  File f=new File(getExternalFilesDir(null),"all-channels.m3u");write(f,new ByteArrayInputStream(b));return f.getPath();}catch(Exception e){return "";}}
  @JavascriptInterface public void ok(){getPreferences(0).edit().putInt("t",0).apply();}
  @JavascriptInterface public void pip(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=26&&getPackageManager().hasSystemFeature("android.software.picture_in_picture"))enterPictureInPictureMode();});}
  @JavascriptInterface public void rotate(){runOnUiThread(()->setRequestedOrientation(getResources().getConfiguration().orientation==2?1:0));}
