@@ -32,6 +32,7 @@ public class MainActivity extends Activity{
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowUniversalAccessFromFileURLs(true);s.setMediaPlaybackRequiresUserGesture(false);s.setMixedContentMode(0);
   w.addJavascriptInterface(this,"App");w.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,String u){return !u.startsWith("file:");}
+   @Override public void onPageCommitVisible(WebView v,String u){if(u.startsWith("file:"))v.evaluateJavascript("window.KEY='"+key+"'",null);}
    @Override public void onPageFinished(WebView v,String u){if(u.startsWith("file:"))v.evaluateJavascript("window.KEY='"+key+"'",null);}});
   w.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){if(picked!=null)picked.onReceiveValue(null);picked=cb;
