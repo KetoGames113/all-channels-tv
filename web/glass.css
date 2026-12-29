@@ -22,3 +22,9 @@ button{transition:transform .15s}button:active{transform:scale(.95)}
 .mside:first-child>.gx-ghost{right:-30px;-webkit-mask-image:linear-gradient(to left,#000 30%,transparent 90%)}
 .mside:last-child>.gx-ghost{left:-30px;-webkit-mask-image:linear-gradient(to right,#000 30%,transparent 90%)}
 .gx-tv #sheet>div,.gx-tv #ui button,.gx-tv #nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* إحساس الزجاج: أشف، مع حافة لامعة وانعكاس مائل */
+:root{--g:linear-gradient(135deg,#ffffff17,#ffffff03 30%,#00000026 60%,#ffffff0b);--gb:1px solid #ffffff24;--gs:inset 1px 1px 1px #ffffff55,inset -1px -1px 1px #ffffff26,inset 0 0 18px #ffffff0a,0 12px 32px #000a;--bl:blur(14px) saturate(190%) brightness(1.1)}
+#nav,#sheet>div,#ui button,#hud,#osd,#load.err{background:var(--g),#060a1266!important}
+#sheet button{background:var(--g),#00000033!important;box-shadow:inset 1px 1px 1px #ffffff30,inset -1px -1px 1px #ffffff14}
+.card,.match,#q,#co,#cats button,.row,#pager button{box-shadow:inset 1px 1px 1px #ffffff3d,inset -1px -1px 1px #ffffff1a,0 6px 18px #0006}
+body{background-image:radial-gradient(circle at 85% 10%,#1ea7ff2e,transparent 45%),radial-gradient(circle at 10% 75%,#7a4dff24,transparent 45%);background-attachment:fixed}
