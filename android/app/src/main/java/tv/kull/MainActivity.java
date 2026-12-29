@@ -24,7 +24,7 @@ public class MainActivity extends Activity{
      s.commit(PendingIntent.getBroadcast(this,id,new Intent("tv.kull.I."+key).setPackage(getPackageName()),Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0).getIntentSender());}
    }catch(Exception e){if(id>=0)try{pi.abandonSession(id);}catch(Exception x){}say("تعذر تنزيل التحديث");}
    installing=false;}).start();}
- @Override public void onDestroy(){unregisterReceiver(installed);super.onDestroy();}
+ @Override public void onDestroy(){lan.stop();unregisterReceiver(installed);super.onDestroy();}
  final String key=java.util.UUID.randomUUID().toString();
  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(128);
   IntentFilter fi=new IntentFilter("tv.kull.I."+key);if(Build.VERSION.SDK_INT>=33)registerReceiver(installed,fi,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(installed,fi);
@@ -65,6 +65,14 @@ public class MainActivity extends Activity{
   java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(raw);z.putNextEntry(new java.util.zip.ZipEntry("all-channels.m3u"));out=z;return where;}catch(Throwable e){out=null;return "";}}
  @JavascriptInterface public boolean exportWrite(String text,String k){if(!key.equals(k)||out==null)return false;try{out.write(text.getBytes("UTF-8"));return true;}catch(Throwable e){return false;}}
  @JavascriptInterface public boolean exportEnd(String k){if(!key.equals(k)||out==null)return false;try{out.close();return true;}catch(Throwable e){return false;}finally{out=null;}}
+ final LanServer lan=new LanServer();
+ @JavascriptInterface public boolean shareStart(String text,String code,String k){return key.equals(k)&&code.matches("\\d{4}")&&lan.start(text,code);}
+ @JavascriptInterface public void shareStop(String k){if(key.equals(k))lan.stop();}
+ @JavascriptInterface public String localIps(String k){if(!key.equals(k))return "[]";StringBuilder b=new StringBuilder("[");for(String a:LanServer.ips()){if(b.length()>1)b.append(',');b.append('"').append(a).append('"');}return b.append(']').toString();}
+ @JavascriptInterface public boolean isTv(){return(getResources().getConfiguration().uiMode&15)==4||getPackageManager().hasSystemFeature("android.software.leanback");}
+ /* أزرار الريموت اللي ما توصل للصفحة لوحدها */
+ @Override public boolean dispatchKeyEvent(android.view.KeyEvent e){String k=null;switch(e.getKeyCode()){case 166:k="chup";break;case 167:k="chdown";break;case 172:k="guide";break;case 165:k="info";break;case 82:k="menu";break;case 229:k="last";break;case 183:k="red";break;}
+  if(k==null)return super.dispatchKeyEvent(e);if(e.getAction()==android.view.KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0)w.evaluateJavascript("window.tvKey&&tvKey('"+k+"')",null);return true;}
  @JavascriptInterface public void ok(){getPreferences(0).edit().putInt("t",0).apply();}
  @JavascriptInterface public void pip(){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=26&&getPackageManager().hasSystemFeature("android.software.picture_in_picture"))enterPictureInPictureMode();});}
  @JavascriptInterface public void rotate(){runOnUiThread(()->setRequestedOrientation(getResources().getConfiguration().orientation==2?1:0));}
